@@ -1,34 +1,23 @@
+import { Link } from 'react-router-dom'
+import { navigationItems } from './navigation.js'
 import logo from './assets/little-lemon/logo.svg'
 
 function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
-        <a className="footer-logo" href="#" aria-label="Little Lemon home">
+        <Link className="footer-logo" to="/" aria-label="Little Lemon home">
           <img src={logo} alt="Little Lemon logo" />
-        </a>
+        </Link>
 
         <nav aria-label="Footer navigation">
           <h2>Doormat Navigation</h2>
           <ul>
-            <li>
-              <a href="#">Home</a>
-            </li>
-            <li>
-              <a href="#">About</a>
-            </li>
-            <li>
-              <a href="#">Menu</a>
-            </li>
-            <li>
-              <a href="#">Reservations</a>
-            </li>
-            <li>
-              <a href="#">Order Online</a>
-            </li>
-            <li>
-              <a href="#">Login</a>
-            </li>
+            {navigationItems.map(({ label, to }) => (
+              <li key={to}>
+                <Link to={to}>{label}</Link>
+              </li>
+            ))}
           </ul>
         </nav>
 

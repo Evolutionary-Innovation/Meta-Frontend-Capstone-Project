@@ -1,19 +1,13 @@
-const navigationItems = [
-  'Home',
-  'About',
-  'Menu',
-  'Reservations',
-  'Order Online',
-  'Login',
-]
+import { Link } from 'react-router-dom'
+import { navigationItems } from './navigation.js'
 
 function Nav() {
   return (
     <nav aria-label="Main navigation">
       <ul>
-        {navigationItems.map((item) => (
-          <li key={item}>
-            <a href="#">{item}</a>
+        {navigationItems.map(({ label, to }) => (
+          <li key={to}>
+            <Link to={to}>{label}</Link>
           </li>
         ))}
       </ul>
