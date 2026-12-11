@@ -23,9 +23,78 @@ body {
 h1,
 h2,
 h3,
+h4,
+h5,
+h6,
 p,
 blockquote {
   margin: 0;
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+h3 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h4 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+h5 {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+h6 {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+p {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+span {
+  font: inherit;
+}
+
+nav {
+  font-family: var(--font-body);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  font-family: var(--font-body);
 }
 
 figure {
@@ -76,9 +145,6 @@ a:focus-visible {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: clamp(0.5rem, 2vw, 1.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .site-header nav a {
@@ -186,9 +252,6 @@ a:focus-visible {
 .specials-grid,
 .testimonial-grid {
   display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .specials-grid {
@@ -322,9 +385,6 @@ a:focus-visible {
 .site-footer ul {
   display: grid;
   gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .site-footer address {
