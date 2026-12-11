@@ -1,13 +1,10 @@
 :root {
   --primary-1: #495E57;
   --primary-2: #F4CE14;
-
   --secondary-1: #EE9972;
   --secondary-2: #FBDABB;
-
   --highlight-1: #EDEFEE;
   --highlight-2: #333333;
-
   --font-heading: "Markazi Text", serif;
   --font-body: "Karla", sans-serif;
 }
@@ -19,9 +16,379 @@
 body {
   margin: 0;
   font-family: var(--font-body);
+  color: var(--highlight-2);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+blockquote {
+  margin: 0;
+}
+
+figure {
+  margin: 0;
 }
 
 img {
   display: block;
   max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--primary-2);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 1px var(--highlight-2);
+}
+
+.container {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 6rem;
+}
+
+.site-header header img {
+  width: 12rem;
+}
+
+.site-header nav {
+  margin-left: auto;
+}
+
+.site-header nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header nav a:hover,
+.site-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.hero-section {
+  background: var(--primary-1);
+  color: #fff;
+}
+
+.hero-layout {
+  display: flex;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+
+.hero-copy {
+  display: grid;
+  flex: 1.1 1 0;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 40rem;
+  min-width: 0;
+}
+
+.hero-copy h1,
+.about-copy h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.hero-copy h1 {
+  color: var(--primary-2);
+}
+
+.hero-location {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.25rem;
+  background: var(--primary-2);
+  color: var(--highlight-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.image-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--highlight-1);
+  color: var(--highlight-2);
+  text-align: center;
+}
+
+.hero-image {
+  flex: 0.9 1 0;
+  min-height: 20rem;
+  min-width: 0;
+}
+
+.specials-section,
+.about-section {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.section-heading h2,
+.testimonials-section h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.specials-grid,
+.testimonial-grid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.specials-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.specials-grid > li {
+  min-width: 0;
+}
+
+.special-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem;
+  background: var(--highlight-1);
+}
+
+.dish-image {
+  min-height: 12rem;
+  background: var(--secondary-2);
+}
+
+.special-card h3,
+.about-copy h3 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.special-price {
+  color: var(--primary-1);
+  font-weight: 700;
+}
+
+.text-link {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-weight: 700;
+}
+
+.testimonials-section {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  background: var(--highlight-1);
+}
+
+.testimonials-section h2 {
+  margin-bottom: 1.5rem;
+}
+
+.testimonial-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.testimonial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+}
+
+.testimonial-card blockquote {
+  margin-top: auto;
+}
+
+.about-layout {
+  display: flex;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.about-copy {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.about-copy h2 {
+  color: var(--primary-1);
+}
+
+.about-images {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.about-image {
+  min-height: 16rem;
+}
+
+.about-image + .about-image {
+  margin-top: 3rem;
+  background: var(--secondary-2);
+}
+
+.site-footer {
+  padding-block: 2.5rem;
+  background: var(--primary-1);
+  color: #fff;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.footer-logo img {
+  width: 8rem;
+}
+
+.site-footer h2 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.site-footer ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer address {
+  font-style: normal;
+}
+
+.site-footer address p + p {
+  margin-top: 0.5rem;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (max-width: 64rem) {
+  .specials-grid,
+  .testimonial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .site-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block: 1rem;
+  }
+
+  .site-header nav {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .site-header nav ul {
+    justify-content: flex-start;
+  }
+
+  .hero-layout,
+  .about-layout {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hero-image {
+    min-height: 16rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .specials-grid,
+  .testimonial-grid,
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

@@ -6,8 +6,10 @@ import Nav from './Nav.jsx'
 function App() {
   return (
     <>
-      <Header />
-      <Nav />
+      <div className="site-header container">
+        <Header />
+        <Nav />
+      </div>
       <Main />
       <Footer />
     </>
