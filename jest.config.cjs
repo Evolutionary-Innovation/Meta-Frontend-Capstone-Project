@@ -1,0 +1,8 @@
+module.exports = {
+  testEnvironment: 'jsdom',
+  setupFiles: ['<rootDir>/test/setup.cjs'],
+  moduleNameMapper: {
+    '\\.(svg|webp)$': '<rootDir>/test/fileMock.cjs',
+  },
+  testMatch: ['<rootDir>/src/**/*.test.jsx'],
+}
