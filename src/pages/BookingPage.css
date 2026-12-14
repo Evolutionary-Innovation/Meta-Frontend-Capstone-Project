@@ -8,6 +8,11 @@
   padding-inline: clamp(1rem, 5.55vw, 5rem);
 }
 
+.booking-content {
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+
 .booking-title {
   margin-bottom: 2rem;
   font-family: var(--font-body);
