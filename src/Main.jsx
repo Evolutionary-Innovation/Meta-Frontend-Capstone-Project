@@ -1,8 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
+import BookingPage from './pages/BookingPage.jsx'
 import Homepage from './pages/Homepage.jsx'
 import {
   About,
-  BookingPage,
   Login,
   Menu,
   OrderOnline,

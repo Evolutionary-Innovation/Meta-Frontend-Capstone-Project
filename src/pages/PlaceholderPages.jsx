@@ -21,10 +21,6 @@ export function Menu() {
   return <PlaceholderPage title="Menu" />
 }
 
-export function BookingPage() {
-  return <PlaceholderPage title="Reservations" />
-}
-
 export function OrderOnline() {
   return <PlaceholderPage title="Order Online" />
 }

@@ -1,0 +1,131 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, test } from '@jest/globals'
+import { MemoryRouter } from 'react-router-dom'
+import BookingPage from '../pages/BookingPage.jsx'
+
+function renderBookingPage() {
+  return render(
+    <MemoryRouter>
+      <BookingPage />
+    </MemoryRouter>,
+  )
+}
+
+describe('BookingPage', () => {
+  test('renders the reservation form fields and submit button', () => {
+    renderBookingPage()
+
+    expect(screen.getByRole('heading', { name: 'Reserve a table' })).toBeDefined()
+    expect(screen.getByLabelText('Date').type).toBe('date')
+    expect(screen.getByLabelText('Time').tagName).toBe('SELECT')
+    expect(screen.getByLabelText('Number of guests').type).toBe('number')
+    expect(screen.getByRole('combobox', { name: 'Occasion' })).toBeDefined()
+    const submitButton = screen.getByRole('button', { name: 'Continue' })
+    expect(submitButton.type).toBe('submit')
+  })
+
+  test('controls date, time and guest values with React state', () => {
+    renderBookingPage()
+
+    const date = screen.getByLabelText('Date')
+    const time = screen.getByLabelText('Time')
+    const guests = screen.getByLabelText('Number of guests')
+
+    fireEvent.change(date, { target: { value: '2027-01-15' } })
+    fireEvent.change(time, { target: { value: '19:00' } })
+    fireEvent.change(guests, { target: { value: '10' } })
+
+    expect(date.value).toBe('2027-01-15')
+    expect(time.value).toBe('19:00')
+    expect(guests.value).toBe('10')
+    expect(guests.min).toBe('1')
+    expect(guests.max).toBe('10')
+    expect(guests.checkValidity()).toBe(true)
+  })
+
+  test('renders the six available reservation times', () => {
+    renderBookingPage()
+
+    const options = within(screen.getByLabelText('Time')).getAllByRole('option')
+
+    expect(options.map((option) => option.value)).toEqual([
+      '',
+      '17:00',
+      '18:00',
+      '19:00',
+      '20:00',
+      '21:00',
+      '22:00',
+    ])
+  })
+
+  test('allows selecting each Figma occasion and reflects the controlled value', () => {
+    renderBookingPage()
+
+    const trigger = screen.getByRole('combobox', { name: 'Occasion' })
+    fireEvent.click(trigger)
+
+    const listbox = screen.getByRole('listbox', { name: 'Occasion' })
+    expect(
+      within(listbox)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Birthday', 'Engagement', 'Anniversary'])
+
+    fireEvent.click(within(listbox).getByRole('option', { name: 'Engagement' }))
+
+    expect(trigger.textContent).toContain('Engagement')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.classList.contains('occasion-trigger--selected')).toBe(true)
+  })
+
+  test('supports keyboard selection and returns focus to the combobox on Escape', () => {
+    renderBookingPage()
+
+    const trigger = screen.getByRole('combobox', { name: 'Occasion' })
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(trigger.getAttribute('aria-activedescendant')).toBe(
+      'booking-occasion-option-0',
+    )
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+
+    expect(trigger.textContent).toContain('Engagement')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger)
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(trigger, { key: 'Escape' })
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test('requires an occasion before allowing the form to continue', () => {
+    renderBookingPage()
+
+    fireEvent.change(screen.getByLabelText('Date'), {
+      target: { value: '2027-01-15' },
+    })
+    fireEvent.change(screen.getByLabelText('Time'), {
+      target: { value: '19:00' },
+    })
+    fireEvent.submit(screen.getByRole('form', { name: 'Reservation details' }))
+
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Select an occasion to continue.',
+    )
+    expect(
+      screen
+        .getByRole('combobox', { name: 'Occasion' })
+        .getAttribute('aria-invalid'),
+    ).toBe('true')
+    expect(document.activeElement).toBe(
+      screen.getByRole('combobox', { name: 'Occasion' }),
+    )
+  })
+})
