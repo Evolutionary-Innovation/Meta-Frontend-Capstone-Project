@@ -286,28 +286,27 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.375rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  background: var(--neutral-black);
-  color: var(--neutral-white);
-  font-family: var(--font-button);
+  width: 14.25rem;
+  height: 3.1875rem;
+  padding: 0.9375rem 3.125rem;
+  border-radius: 1rem;
+  background: var(--primary-2);
+  color: var(--neutral-black);
+  font-family: "Roboto", sans-serif;
   font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.21;
+  font-weight: 600;
+  line-height: 1.171875;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .button-link:hover {
-  filter: brightness(0.88);
+  background: var(--secondary-1);
 }
 
-.button-secondary {
-  border-color: var(--neutral-black);
-  background: var(--neutral-paper);
-  color: var(--neutral-black);
+.button-link:active {
+  background: var(--primary-1);
+  color: var(--neutral-white);
 }
 
 .hero-image {

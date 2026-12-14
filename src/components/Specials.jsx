@@ -14,7 +14,7 @@ function Specials() {
           <h2 className="section-title" id="specials-title">
             This week’s specials!
           </h2>
-          <Link className="button-link button-secondary" to="/menu">
+          <Link className="button-link" to="/menu">
             Online Menu
           </Link>
         </div>
