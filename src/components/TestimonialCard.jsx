@@ -17,8 +17,7 @@ function TestimonialCard({ testimonial }) {
       <div className="reviewer">
         <span
           className="reviewer-avatar"
-          aria-label="Reviewer avatar placeholder"
-          role="img"
+          aria-hidden="true"
         />
         <div className="reviewer-details">
           <p className="reviewer-name">{name}</p>

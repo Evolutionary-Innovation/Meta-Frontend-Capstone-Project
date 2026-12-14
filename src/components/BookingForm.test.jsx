@@ -36,10 +36,18 @@ describe('BookingPage', () => {
     renderBookingPage()
 
     expect(screen.getByRole('heading', { name: 'Reserve a table' })).toBeDefined()
-    expect(screen.getByLabelText('Date').type).toBe('date')
-    expect(screen.getByLabelText('Time').tagName).toBe('SELECT')
-    expect(screen.getByLabelText('Number of guests').type).toBe('number')
-    expect(screen.getByRole('combobox', { name: 'Occasion' })).toBeDefined()
+    const date = screen.getByLabelText('Date')
+    const time = screen.getByLabelText('Time')
+    const guests = screen.getByLabelText('Number of guests')
+    const occasion = screen.getByRole('combobox', { name: 'Occasion' })
+
+    expect(date.type).toBe('date')
+    expect(date.required).toBe(true)
+    expect(time.tagName).toBe('SELECT')
+    expect(time.required).toBe(true)
+    expect(guests.type).toBe('number')
+    expect(guests.required).toBe(true)
+    expect(occasion.getAttribute('aria-required')).toBe('true')
     const submitButton = screen.getByRole('button', { name: 'Continue' })
     expect(submitButton.type).toBe('submit')
   })
@@ -148,6 +156,11 @@ describe('BookingPage', () => {
     renderBookingPage()
 
     const trigger = screen.getByRole('combobox', { name: 'Occasion' })
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.getAttribute('aria-haspopup')).toBe('listbox')
+    expect(trigger.getAttribute('aria-controls')).toBe(
+      'booking-occasion-listbox',
+    )
     fireEvent.click(trigger)
 
     const listbox = screen.getByRole('listbox', { name: 'Occasion' })
@@ -162,6 +175,17 @@ describe('BookingPage', () => {
     expect(trigger.textContent).toContain('Engagement')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(trigger.classList.contains('occasion-trigger--selected')).toBe(true)
+
+    fireEvent.click(trigger)
+
+    expect(trigger.getAttribute('aria-activedescendant')).toBe(
+      'booking-occasion-option-1',
+    )
+    expect(
+      within(listbox)
+        .getByRole('option', { name: 'Engagement' })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
   })
 
   test('supports keyboard selection and returns focus to the combobox on Escape', () => {
@@ -209,6 +233,11 @@ describe('BookingPage', () => {
         .getByRole('combobox', { name: 'Occasion' })
         .getAttribute('aria-invalid'),
     ).toBe('true')
+    expect(
+      screen
+        .getByRole('combobox', { name: 'Occasion' })
+        .getAttribute('aria-describedby'),
+    ).toBe('booking-occasion-error')
     expect(document.activeElement).toBe(
       screen.getByRole('combobox', { name: 'Occasion' }),
     )

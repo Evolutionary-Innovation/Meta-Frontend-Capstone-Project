@@ -9,6 +9,7 @@ describe('CustomersSay', () => {
     render(<CustomersSay />)
 
     expect(screen.getAllByRole('article')).toHaveLength(testimonials.length)
+    expect(screen.queryByRole('img', { name: 'Reviewer avatar placeholder' })).toBeNull()
   })
 
   test('displays testimonial details and accessible rating descriptions', () => {
