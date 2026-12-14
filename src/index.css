@@ -227,7 +227,7 @@ a:focus-visible {
 }
 
 .hero-section {
-  margin-bottom: 2.875rem;
+  margin-bottom: 2rem;
   background: var(--primary-1);
   color: var(--highlight-1);
 }
@@ -332,7 +332,12 @@ a:focus-visible {
 }
 
 .specials-section {
-  padding-block: 2.5rem 4.625rem;
+  padding-block: 2rem 3rem;
+}
+
+.specials-section .section-title {
+  font-size: 2.5rem;
+  line-height: 1.2;
 }
 
 .section-heading {
@@ -341,7 +346,7 @@ a:focus-visible {
   justify-content: space-between;
   gap: 1rem;
   min-height: 2.375rem;
-  margin-bottom: 4.75rem;
+  margin-bottom: 2.5rem;
 }
 
 .specials-grid,
@@ -411,13 +416,12 @@ a:focus-visible {
 }
 
 .testimonials-section {
-  min-height: 36.875rem;
-  padding-block: 7.5rem;
+  padding-block: 4rem;
   background: var(--highlight-1);
 }
 
 .testimonials-section h2 {
-  margin-bottom: 4rem;
+  margin-bottom: 2rem;
   text-align: center;
 }
 
@@ -483,7 +487,7 @@ a:focus-visible {
 }
 
 .about-section {
-  padding: 5.5rem 0 1.4375rem;
+  padding: 4rem 0 1.5rem;
 }
 
 .about-layout {
@@ -491,7 +495,7 @@ a:focus-visible {
   grid-template-columns: minmax(0, 0.835fr) minmax(0, 1fr);
   align-items: center;
   gap: 2.625rem;
-  min-height: 29.25rem;
+  min-height: 27.8125rem;
 }
 
 .about-copy {
@@ -537,7 +541,7 @@ a:focus-visible {
 
 .site-footer {
   min-height: 26.0625rem;
-  padding-block: 4rem;
+  padding-block: 3rem;
   background: var(--primary-1);
   color: var(--neutral-white);
 }
@@ -622,6 +626,10 @@ a:focus-visible {
     padding-block: 2.5rem;
   }
 
+  .hero-copy {
+    flex-basis: auto;
+  }
+
   .hero-section {
     margin-bottom: 0;
   }
@@ -666,12 +674,11 @@ a:focus-visible {
   }
 
   .testimonials-section {
-    min-height: 0;
-    padding-block: 4rem;
+    padding-block: 3rem;
   }
 
   .testimonials-section h2 {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .about-section {
@@ -686,7 +693,4 @@ a:focus-visible {
     height: 17rem;
   }
 
-  .site-footer {
-    padding-block: 3rem;
-  }
 }
