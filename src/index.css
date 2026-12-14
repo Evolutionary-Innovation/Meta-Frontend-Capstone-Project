@@ -292,6 +292,11 @@ a:focus-visible {
   font-size: 2.5rem;
 }
 
+.about-heading .display-title,
+.about-heading .sub-title {
+  font-family: var(--font-heading);
+}
+
 .hero-location,
 .about-heading .sub-title {
   line-height: 1;
