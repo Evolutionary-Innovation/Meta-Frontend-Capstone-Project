@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { navigationItems } from './navigation.js'
-import logo from './assets/little-lemon/logo.svg'
+import logo from './assets/little-lemon/little-lemon-footer.svg'
 
 function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
         <Link className="footer-logo" to="/" aria-label="Little Lemon home">
-          <img src={logo} alt="Little Lemon logo" />
+          <img src={logo} alt="Little Lemon" />
         </Link>
 
         <nav aria-label="Footer navigation">
