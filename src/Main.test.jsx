@@ -142,7 +142,50 @@ describe('Main reservations route', () => {
 
 describe('booking submission and confirmation', () => {
   beforeEach(() => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date(2027, 0, 14, 12))
     globalThis.fetchAPI = jest.fn(() => ['19:00'])
+  })
+
+  test('does not call submitAPI while required booking values are invalid', () => {
+    globalThis.submitAPI = jest.fn(() => true)
+    renderReservations()
+
+    const submitButton = screen.getByRole('button', { name: 'Book Table' })
+    expect(submitButton.disabled).toBe(true)
+    fireEvent.click(submitButton)
+
+    expect(globalThis.submitAPI).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole('heading', { name: 'Reserve a table' }),
+    ).toBeDefined()
+  })
+
+  test('clears a selected time when changing date makes it unavailable', () => {
+    globalThis.fetchAPI = jest.fn((date) =>
+      date.getDate() === 14 ? ['17:00'] : ['20:00'],
+    )
+    globalThis.submitAPI = jest.fn(() => true)
+    renderReservations()
+
+    const date = screen.getByLabelText('Date')
+    const time = screen.getByLabelText('Time')
+    const guests = screen.getByLabelText('Number of guests')
+    fireEvent.change(date, { target: { value: '2027-01-14' } })
+    fireEvent.change(time, { target: { value: '17:00' } })
+    fireEvent.change(guests, { target: { value: '4' } })
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      false,
+    )
+
+    fireEvent.change(date, { target: { value: '2027-01-15' } })
+
+    expect(time.value).toBe('')
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      true,
+    )
+    fireEvent.submit(screen.getByRole('form', { name: 'Reservation details' }))
+    expect(globalThis.submitAPI).not.toHaveBeenCalled()
   })
 
   test('submits booking data and navigates to the confirmation route on success', () => {

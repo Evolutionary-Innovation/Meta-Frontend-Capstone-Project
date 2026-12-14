@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { describe, expect, jest, test } from '@jest/globals'
+import { afterEach, describe, expect, jest, test } from '@jest/globals'
 import { MemoryRouter } from 'react-router-dom'
 import BookingPage from '../pages/BookingPage.jsx'
 
@@ -36,6 +36,15 @@ function renderBookingPage({
   return { ...view, dispatch, submitForm }
 }
 
+function setFixedDate(date = new Date(2027, 0, 14, 12)) {
+  jest.useFakeTimers()
+  jest.setSystemTime(date)
+}
+
+afterEach(() => {
+  jest.useRealTimers()
+})
+
 describe('BookingPage', () => {
   test('renders the reservation form fields and submit button', () => {
     renderBookingPage()
@@ -48,14 +57,22 @@ describe('BookingPage', () => {
 
     expect(date.type).toBe('date')
     expect(date.required).toBe(true)
+    expect(date.validity.valueMissing).toBe(true)
+    expect(date.getAttribute('aria-invalid')).toBeNull()
     expect(time.tagName).toBe('SELECT')
     expect(time.required).toBe(true)
+    expect(time.validity.valueMissing).toBe(true)
     expect(guests.type).toBe('number')
     expect(guests.required).toBe(true)
+    expect(guests.min).toBe('1')
+    expect(guests.max).toBe('10')
+    expect(guests.step).toBe('1')
     expect(occasion.textContent).toContain('Select occasion')
     expect(occasion.getAttribute('aria-required')).toBeNull()
     const submitButton = screen.getByRole('button', { name: 'Book Table' })
     expect(submitButton.type).toBe('submit')
+    expect(submitButton.disabled).toBe(true)
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   test('controls date, time and guest values with React state', () => {
@@ -142,24 +159,47 @@ describe('BookingPage', () => {
 
   test('clears the selected time when it is unavailable in updated availability', async () => {
     const dispatch = jest.fn()
+    const submitForm = jest.fn()
     const { rerender } = renderBookingPage({
       availableTimes: ['17:00', '19:00'],
       dispatch,
+      submitForm,
     })
+    const date = screen.getByLabelText('Date')
+    fireEvent.change(date, { target: { value: date.min } })
     const time = screen.getByLabelText('Time')
     fireEvent.change(time, { target: { value: '19:00' } })
+    fireEvent.change(screen.getByLabelText('Number of guests'), {
+      target: { value: '4' },
+    })
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      false,
+    )
 
     rerender(
       <MemoryRouter>
-        <BookingPage availableTimes={['17:00', '18:00']} dispatch={dispatch} />
+        <BookingPage
+          availableTimes={['17:00', '18:00']}
+          dispatch={dispatch}
+          submitForm={submitForm}
+        />
       </MemoryRouter>,
     )
 
     await waitFor(() => expect(time.value).toBe(''))
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      true,
+    )
+    fireEvent.submit(screen.getByRole('form', { name: 'Reservation details' }))
+    expect(submitForm).not.toHaveBeenCalled()
 
     rerender(
       <MemoryRouter>
-        <BookingPage availableTimes={['17:00', '19:00']} dispatch={dispatch} />
+        <BookingPage
+          availableTimes={['17:00', '19:00']}
+          dispatch={dispatch}
+          submitForm={submitForm}
+        />
       </MemoryRouter>,
     )
 
@@ -227,6 +267,7 @@ describe('BookingPage', () => {
   })
 
   test('submits valid reservation details without selecting an occasion', () => {
+    setFixedDate()
     const submitForm = jest.fn(() => true)
     renderBookingPage({ submitForm })
 
@@ -241,6 +282,9 @@ describe('BookingPage', () => {
     })
 
     const form = screen.getByRole('form', { name: 'Reservation details' })
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      false,
+    )
     const observeSubmit = jest.fn()
     form.addEventListener('submit', observeSubmit)
 
@@ -262,6 +306,7 @@ describe('BookingPage', () => {
   })
 
   test('includes a selected occasion in the submitted booking data', () => {
+    setFixedDate()
     const submitForm = jest.fn(() => true)
     renderBookingPage({ submitForm })
 
@@ -290,8 +335,107 @@ describe('BookingPage', () => {
     fireEvent.submit(screen.getByRole('form', { name: 'Reservation details' }))
 
     expect(submitForm).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert').textContent).toBe(
-      'Please complete the required booking details.',
+    expect(screen.getAllByRole('alert').map((alert) => alert.textContent)).toEqual(
+      [
+        'Choose a reservation date.',
+        'Choose an available reservation time.',
+      ],
+    )
+  })
+
+  test('uses the local date as the minimum and rejects dates in the past', () => {
+    setFixedDate(new Date(2027, 0, 15, 23, 30))
+    renderBookingPage()
+
+    const date = screen.getByLabelText('Date')
+    expect(date.min).toBe('2027-01-15')
+
+    fireEvent.change(date, { target: { value: '2027-01-14' } })
+    fireEvent.blur(date)
+
+    expect(date.validity.rangeUnderflow).toBe(true)
+    expect(date.getAttribute('aria-invalid')).toBe('true')
+    expect(date.getAttribute('aria-describedby')).toBe('booking-date-error')
+    expect(screen.getByText('Choose today or a future date.')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      true,
+    )
+  })
+
+  test('shows accessible required feedback for time after interaction', () => {
+    setFixedDate()
+    renderBookingPage()
+
+    fireEvent.change(screen.getByLabelText('Date'), {
+      target: { value: '2027-01-15' },
+    })
+    const time = screen.getByLabelText('Time')
+    fireEvent.blur(time)
+
+    expect(time.validity.valueMissing).toBe(true)
+    expect(time.getAttribute('aria-invalid')).toBe('true')
+    expect(time.getAttribute('aria-describedby')).toBe('booking-time-error')
+    expect(
+      screen.getByText('Choose an available reservation time.'),
+    ).toBeDefined()
+  })
+
+  test('requires an integer guest count between one and ten', () => {
+    setFixedDate()
+    renderBookingPage()
+
+    fireEvent.change(screen.getByLabelText('Date'), {
+      target: { value: '2027-01-15' },
+    })
+    fireEvent.change(screen.getByLabelText('Time'), {
+      target: { value: '17:00' },
+    })
+    const guests = screen.getByLabelText('Number of guests')
+
+    fireEvent.change(guests, { target: { value: '' } })
+    fireEvent.blur(guests)
+    expect(guests.validity.valueMissing).toBe(true)
+    expect(guests.getAttribute('aria-invalid')).toBe('true')
+
+    fireEvent.change(guests, { target: { value: '2.5' } })
+
+    expect(guests.validity.stepMismatch).toBe(true)
+    expect(guests.getAttribute('aria-invalid')).toBe('true')
+    expect(guests.getAttribute('aria-describedby')).toBe(
+      'booking-guests-error',
+    )
+    expect(
+      screen.getByText('Enter a whole number from 1 to 10.'),
+    ).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      true,
+    )
+
+    fireEvent.change(guests, { target: { value: '0' } })
+    expect(guests.validity.rangeUnderflow).toBe(true)
+    fireEvent.change(guests, { target: { value: '11' } })
+    expect(guests.validity.rangeOverflow).toBe(true)
+  })
+
+  test('enables Book Table for valid required values with no occasion selected', () => {
+    setFixedDate()
+    renderBookingPage()
+
+    fireEvent.change(screen.getByLabelText('Date'), {
+      target: { value: '2027-01-15' },
+    })
+    fireEvent.change(screen.getByLabelText('Time'), {
+      target: { value: '17:00' },
+    })
+    fireEvent.change(screen.getByLabelText('Number of guests'), {
+      target: { value: '1' },
+    })
+
+    expect(screen.getByRole('combobox', { name: 'Occasion' }).textContent).toContain(
+      'Select occasion',
+    )
+    expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
+      false,
     )
   })
 })

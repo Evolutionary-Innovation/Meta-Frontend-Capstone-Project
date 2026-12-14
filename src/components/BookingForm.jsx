@@ -1,7 +1,34 @@
 import { useState } from 'react'
 import OccasionDropdown from './OccasionDropdown.jsx'
 
+function getLocalDateValue(date = new Date()) {
+  const year = String(date.getFullYear()).padStart(4, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+function isValidDateValue(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+
+  const [, yearValue, monthValue, dayValue] = match
+  const year = Number(yearValue)
+  const month = Number(monthValue)
+  const day = Number(dayValue)
+  const date = new Date(0)
+  date.setFullYear(year, month - 1, day)
+
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  )
+}
+
 function BookingForm({ availableTimes, dispatch, submitForm }) {
+  const minimumDate = getLocalDateValue()
   const [selectedDate, setSelectedDate] = useState('')
   const [timeSelection, setTimeSelection] = useState(() => ({
     availableTimes,
@@ -10,6 +37,11 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
   const [guests, setGuests] = useState('2')
   const [occasion, setOccasion] = useState('')
   const [submissionError, setSubmissionError] = useState('')
+  const [touched, setTouched] = useState({
+    date: false,
+    time: false,
+    guests: false,
+  })
 
   if (timeSelection.availableTimes !== availableTimes) {
     setTimeSelection({
@@ -18,6 +50,32 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
         ? timeSelection.value
         : '',
     })
+  }
+
+  const dateError = !selectedDate
+    ? 'Choose a reservation date.'
+    : !isValidDateValue(selectedDate)
+      ? 'Enter a valid reservation date.'
+      : selectedDate < minimumDate
+        ? 'Choose today or a future date.'
+        : ''
+  const timeError = !timeSelection.value
+    ? 'Choose an available reservation time.'
+    : !availableTimes.includes(timeSelection.value)
+      ? 'Choose a time available for the selected date.'
+      : ''
+  const guestCount = Number(guests)
+  const guestsError =
+    guests === '' ||
+    !Number.isInteger(guestCount) ||
+    guestCount < 1 ||
+    guestCount > 10
+      ? 'Enter a whole number from 1 to 10.'
+      : ''
+  const isFormValid = !dateError && !timeError && !guestsError
+
+  function markTouched(field) {
+    setTouched((current) => ({ ...current, [field]: true }))
   }
 
   function handleDateChange(event) {
@@ -30,8 +88,8 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
     event.preventDefault()
     setSubmissionError('')
 
-    if (!event.currentTarget.checkValidity()) {
-      setSubmissionError('Please complete the required booking details.')
+    if (!isFormValid || !event.currentTarget.checkValidity()) {
+      setTouched({ date: true, time: true, guests: true })
       return
     }
 
@@ -61,9 +119,20 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
           name="date"
           type="date"
           value={selectedDate}
+          min={minimumDate}
           onChange={handleDateChange}
+          onBlur={() => markTouched('date')}
+          aria-invalid={touched.date && dateError ? 'true' : undefined}
+          aria-describedby={
+            touched.date && dateError ? 'booking-date-error' : undefined
+          }
           required
         />
+        {touched.date && dateError && (
+          <p className="booking-error" id="booking-date-error" role="alert">
+            {dateError}
+          </p>
+        )}
       </div>
 
       <div className="booking-field">
@@ -76,6 +145,11 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
           onChange={(event) =>
             setTimeSelection({ availableTimes, value: event.target.value })
           }
+          onBlur={() => markTouched('time')}
+          aria-invalid={touched.time && timeError ? 'true' : undefined}
+          aria-describedby={
+            touched.time && timeError ? 'booking-time-error' : undefined
+          }
           required
         >
           <option value="" disabled>
@@ -87,6 +161,11 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
             </option>
           ))}
         </select>
+        {touched.time && timeError && (
+          <p className="booking-error" id="booking-time-error" role="alert">
+            {timeError}
+          </p>
+        )}
       </div>
 
       <div className="booking-field booking-field--wide">
@@ -99,14 +178,25 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
             type="number"
             min="1"
             max="10"
+            step="1"
             value={guests}
             onChange={(event) => setGuests(event.target.value)}
+            onBlur={() => markTouched('guests')}
+            aria-invalid={touched.guests && guestsError ? 'true' : undefined}
+            aria-describedby={
+              touched.guests && guestsError ? 'booking-guests-error' : undefined
+            }
             required
           />
           <span className="booking-guests-unit" aria-hidden="true">
             guests
           </span>
         </div>
+        {touched.guests && guestsError && (
+          <p className="booking-error" id="booking-guests-error" role="alert">
+            {guestsError}
+          </p>
+        )}
       </div>
 
       <div className="booking-field booking-field--wide">
@@ -128,7 +218,11 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
             {submissionError}
           </p>
         )}
-        <button className="booking-submit" type="submit">
+        <button
+          className="booking-submit"
+          type="submit"
+          disabled={!isFormValid}
+        >
           Book Table
         </button>
       </div>
