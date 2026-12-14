@@ -135,7 +135,7 @@ describe('BookingPage', () => {
     await waitFor(() => expect(time.value).toBe('19:00'))
   })
 
-  test('clears the selected time when it is no longer available', async () => {
+  test('clears the selected time when it is unavailable in updated availability', async () => {
     const dispatch = jest.fn()
     const { rerender } = renderBookingPage({
       availableTimes: ['17:00', '19:00'],
@@ -147,6 +147,14 @@ describe('BookingPage', () => {
     rerender(
       <MemoryRouter>
         <BookingPage availableTimes={['17:00', '18:00']} dispatch={dispatch} />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => expect(time.value).toBe(''))
+
+    rerender(
+      <MemoryRouter>
+        <BookingPage availableTimes={['17:00', '19:00']} dispatch={dispatch} />
       </MemoryRouter>,
     )
 

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, test } from '@jest/globals'
+import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals'
 import { MemoryRouter } from 'react-router-dom'
 import Main from './Main.jsx'
 import {
@@ -7,51 +7,84 @@ import {
   updateTimes,
 } from './reducers/bookingAvailability.js'
 
+let originalFetchAPI
+
+beforeEach(() => {
+  originalFetchAPI = globalThis.fetchAPI
+})
+
+afterEach(() => {
+  jest.useRealTimers()
+  if (originalFetchAPI === undefined) {
+    delete globalThis.fetchAPI
+  } else {
+    globalThis.fetchAPI = originalFetchAPI
+  }
+})
+
 describe('booking availability reducer', () => {
-  test('initializeTimes returns the six required times in order', () => {
-    expect(initializeTimes()).toEqual([
-      '17:00',
-      '18:00',
-      '19:00',
-      '20:00',
-      '21:00',
-      '22:00',
-    ])
+  test('initializeTimes uses today and returns the API availability', () => {
+    const today = new Date(2027, 0, 15, 12)
+    const expectedTimes = ['17:00', '18:30', '20:00']
+    const fetchMock = jest.fn(() => expectedTimes)
+    jest.useFakeTimers()
+    jest.setSystemTime(today)
+    globalThis.fetchAPI = fetchMock
+
+    expect(initializeTimes()).toEqual(expectedTimes)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(today)
   })
 
-  test('updateTimes returns the existing times for a date-change action', () => {
-    const availableTimes = initializeTimes()
+  test('updateTimes fetches date-dependent availability using a local date', () => {
+    const availabilityByDay = {
+      15: ['17:00', '18:30'],
+      16: ['19:00', '21:30'],
+    }
+    const fetchMock = jest.fn((date) => availabilityByDay[date.getDate()])
+    globalThis.fetchAPI = fetchMock
 
     expect(
-      updateTimes(availableTimes, {
+      updateTimes(['17:00'], {
         type: 'DATE_CHANGED',
         date: '2027-01-15',
       }),
-    ).toEqual(availableTimes)
+    ).toEqual(availabilityByDay[15])
+    expect(fetchMock).toHaveBeenLastCalledWith(new Date(2027, 0, 15))
+
+    expect(
+      updateTimes(['17:00'], {
+        type: 'DATE_CHANGED',
+        date: '2027-01-16',
+      }),
+    ).toEqual(availabilityByDay[16])
+    expect(fetchMock).toHaveBeenLastCalledWith(new Date(2027, 0, 16))
   })
 
-  test('updateTimes preserves state identity without mutating available times', () => {
-    const availableTimes = Object.freeze(initializeTimes())
+  test('updateTimes does not mutate the previous availability state', () => {
+    const availableTimes = Object.freeze(['17:00', '18:00'])
+    const fetchedTimes = ['19:00']
+    globalThis.fetchAPI = jest.fn(() => fetchedTimes)
 
     const nextAvailableTimes = updateTimes(availableTimes, {
       type: 'DATE_CHANGED',
       date: '2027-01-15',
     })
 
-    expect(nextAvailableTimes).toBe(availableTimes)
-    expect(availableTimes).toEqual([
-      '17:00',
-      '18:00',
-      '19:00',
-      '20:00',
-      '21:00',
-      '22:00',
-    ])
+    expect(nextAvailableTimes).toEqual(fetchedTimes)
+    expect(nextAvailableTimes).not.toBe(availableTimes)
+    expect(availableTimes).toEqual(['17:00', '18:00'])
   })
 })
 
 describe('Main reservations route', () => {
-  test('initializes availability and renders the booking form route', () => {
+  test('loads API availability and updates the reservations route by date', () => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date(2027, 0, 14, 12))
+    globalThis.fetchAPI = jest.fn((date) =>
+      date.getDate() === 14 ? ['17:00', '18:30'] : ['20:00', '21:30'],
+    )
+
     render(
       <MemoryRouter initialEntries={['/reservations']}>
         <Main />
@@ -65,16 +98,17 @@ describe('Main reservations route', () => {
       within(screen.getByLabelText('Time'))
         .getAllByRole('option')
         .map((option) => option.value),
-    ).toEqual(['', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'])
+    ).toEqual(['', '17:00', '18:30'])
 
     const date = screen.getByLabelText('Date')
     fireEvent.change(date, { target: { value: '2027-01-15' } })
 
     expect(date.value).toBe('2027-01-15')
+    expect(globalThis.fetchAPI).toHaveBeenLastCalledWith(new Date(2027, 0, 15))
     expect(
       within(screen.getByLabelText('Time'))
         .getAllByRole('option')
         .map((option) => option.value),
-    ).toEqual(['', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'])
+    ).toEqual(['', '20:00', '21:30'])
   })
 })

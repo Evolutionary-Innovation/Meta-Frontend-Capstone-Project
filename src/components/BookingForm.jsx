@@ -3,12 +3,21 @@ import OccasionDropdown from './OccasionDropdown.jsx'
 
 function BookingForm({ availableTimes, dispatch }) {
   const [selectedDate, setSelectedDate] = useState('')
-  const [selectedTime, setSelectedTime] = useState('')
+  const [timeSelection, setTimeSelection] = useState(() => ({
+    availableTimes,
+    value: '',
+  }))
   const [guests, setGuests] = useState('2')
   const [occasion, setOccasion] = useState('')
-  const selectedTimeValue = availableTimes.includes(selectedTime)
-    ? selectedTime
-    : ''
+
+  if (timeSelection.availableTimes !== availableTimes) {
+    setTimeSelection({
+      availableTimes,
+      value: availableTimes.includes(timeSelection.value)
+        ? timeSelection.value
+        : '',
+    })
+  }
 
   function handleDateChange(event) {
     const date = event.target.value
@@ -45,8 +54,10 @@ function BookingForm({ availableTimes, dispatch }) {
           className="booking-input"
           id="booking-time"
           name="time"
-          value={selectedTimeValue}
-          onChange={(event) => setSelectedTime(event.target.value)}
+          value={timeSelection.value}
+          onChange={(event) =>
+            setTimeSelection({ availableTimes, value: event.target.value })
+          }
           required
         >
           <option value="" disabled>
