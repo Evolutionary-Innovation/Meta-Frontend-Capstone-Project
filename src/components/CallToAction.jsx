@@ -6,8 +6,10 @@ function CallToAction() {
     <section className="hero-section" aria-labelledby="hero-title" id="home">
       <div className="container hero-layout">
         <div className="hero-copy">
-          <h1 id="hero-title">Little Lemon</h1>
-          <p className="hero-location sub-title">Chicago</p>
+          <div className="hero-heading">
+            <h1 id="hero-title">Little Lemon</h1>
+            <p className="hero-location sub-title">Chicago</p>
+          </div>
           <p className="lead-text">
             We are a family owned Mediterranean restaurant, focused on
             traditional recipes served with a modern twist.

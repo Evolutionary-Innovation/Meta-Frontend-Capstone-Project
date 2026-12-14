@@ -3,14 +3,14 @@ const testimonials = [
     id: 'johnny-utah',
     name: 'Jon Do',
     handle: 'Johnny_Utah',
-    quote: 'We had such a great time celebrating my grandmothers bitthday!',
+    quote: 'We had such a great time celebrating my grandmothers birthday!',
     rating: 5,
   },
   {
     id: 'sara-mac-cheese',
     name: 'Sara Lopez',
     handle: 'Sara72',
-    quote: 'Seriously cannot stop thinking about the Turkish Mac n’ Cheese!!',
+    quote: "Seriously cannot stop thinking about the Turkish Mac n' Cheese!!",
     rating: 5,
   },
   {

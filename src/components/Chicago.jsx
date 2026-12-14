@@ -10,10 +10,12 @@ function Chicago() {
     >
       <div className="container about-layout">
         <div className="about-copy">
-          <h2 className="display-title" id="about-title">
-            Little Lemon
-          </h2>
-          <h3 className="sub-title">Chicago</h3>
+          <div className="about-heading">
+            <h2 className="display-title" id="about-title">
+              Little Lemon
+            </h2>
+            <h3 className="sub-title">Chicago</h3>
+          </div>
           <p className="paragraph-text">
             Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet
             sint. Velit officia consequat duis enim velit mollit. Exercitation

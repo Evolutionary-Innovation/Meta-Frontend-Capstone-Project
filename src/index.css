@@ -54,7 +54,7 @@ h2,
   font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.2;
-  text-transform: uppercase;
+  /* text-transform: uppercase; */
 }
 
 h3,
@@ -228,12 +228,32 @@ a:focus-visible {
   min-width: 0;
 }
 
-.hero-copy h1 {
+.hero-heading,
+.about-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.hero-heading h1,
+.about-heading h2 {
+  font-size: 4rem;
+  line-height: 0.8;
+}
+
+.hero-heading h1 {
   color: var(--primary-2);
 }
 
 .hero-location {
   color: var(--highlight-1);
+  font-size: 2.5rem;
+}
+
+.hero-location,
+.about-heading .sub-title {
+  line-height: 1;
+  margin-top: -0.25rem;
 }
 
 .hero-copy .lead-text {

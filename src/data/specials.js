@@ -25,7 +25,7 @@ const specials = [
     id: 'lemon-dessert',
     name: 'Lemon Dessert',
     description:
-      'This comes straight from grandma’s recipe book, every last ingredient has been sourced and is as authentic as can be imagined.',
+      "This comes straight from grandma's recipe book, every last ingredient has been sourced and is as authentic as can be imagined.",
     price: '$5.00',
     image: lemonDessertImage,
     imageAlt: 'Slice of lemon dessert with fresh lemons',
