@@ -8,13 +8,6 @@
   padding-inline: clamp(1rem, 5.55vw, 5rem);
 }
 
-.booking-step {
-  margin-bottom: 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
 .booking-title {
   margin-bottom: 2rem;
   font-family: var(--font-body);
@@ -35,6 +28,7 @@
   align-items: start;
   gap: 1.25rem 2.5rem;
   width: min(100%, 40rem);
+  margin-inline: auto;
 }
 
 .booking-field {
@@ -187,11 +181,7 @@
   align-content: end;
   justify-items: start;
   gap: 1.25rem;
-  margin-top: 15.5rem;
-}
-
-.booking-form:has(.occasion-dropdown--open) .booking-form-actions {
-  margin-top: 0;
+  margin-top: 0.25rem;
 }
 
 .booking-submit {
@@ -235,14 +225,6 @@
   .booking-field--wide,
   .booking-form-actions {
     grid-column: 1;
-  }
-
-  .booking-form-actions {
-    margin-top: 1rem;
-  }
-
-  .booking-form:has(.occasion-dropdown--open) .booking-form-actions {
-    margin-top: 1rem;
   }
 
   .booking-field--wide + .booking-field--wide {
