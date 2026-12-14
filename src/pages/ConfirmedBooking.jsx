@@ -31,7 +31,9 @@ function ConfirmedBooking() {
             ref={confirmationHeading}
             tabIndex="-1"
           >
-            Your reservation has been confirmed!
+            {hasBookingDetails
+              ? 'Your reservation has been confirmed!'
+              : 'Reservation details unavailable'}
           </h1>
           <p className="booking-description">
             Thank you for choosing Little Lemon. We look forward to welcoming

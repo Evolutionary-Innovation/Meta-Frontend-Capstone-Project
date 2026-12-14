@@ -17,6 +17,7 @@ function getAvailableTimes(date) {
 
 function dateFromInputValue(value) {
   const [year, month, day] = value.split('-').map(Number)
+  // Parse the calendar date locally; UTC parsing can shift an input date by a day.
   const date = new Date(year, month - 1, day)
 
   if (

@@ -3,6 +3,7 @@ import { isValidDateValue } from '../bookingDateValidation.js'
 import OccasionDropdown from './OccasionDropdown.jsx'
 
 function getLocalDateValue(date = new Date()) {
+  // Use local calendar fields; converting through UTC can shift the minimum date.
   const year = String(date.getFullYear()).padStart(4, '0')
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
@@ -27,6 +28,7 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
   })
 
   if (timeSelection.availableTimes !== availableTimes) {
+    // A changed date may invalidate the selected time, so retain it only if still available.
     setTimeSelection({
       availableTimes,
       value: availableTimes.includes(timeSelection.value)

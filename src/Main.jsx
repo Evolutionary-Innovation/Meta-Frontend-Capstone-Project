@@ -33,6 +33,7 @@ function Main() {
     try {
       succeeded = submitAPI(formData)
     } catch {
+      // Keep API failures on the form so it can show its inline error.
       return false
     }
 
@@ -40,6 +41,7 @@ function Main() {
       return false
     }
 
+    // The teaching API only returns success; route state carries the confirmation details.
     navigate('/booking-confirmed', { state: { booking: formData } })
     return true
   }

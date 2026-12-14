@@ -286,7 +286,7 @@ describe('booking submission and confirmation', () => {
     ).toBeNull()
   })
 
-  test('shows a fallback when confirmation is opened without reservation data', () => {
+  test('shows an honest fallback when confirmation is opened without reservation data', () => {
     globalThis.submitAPI = jest.fn(() => true)
     render(
       <MemoryRouter initialEntries={['/booking-confirmed']}>
@@ -296,7 +296,7 @@ describe('booking submission and confirmation', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Your reservation has been confirmed!',
+        name: 'Reservation details unavailable',
       }),
     ).toBeDefined()
     expect(
@@ -312,7 +312,7 @@ describe('booking submission and confirmation', () => {
     ).toBeNull()
     expect(document.activeElement).toBe(
       screen.getByRole('heading', {
-        name: 'Your reservation has been confirmed!',
+        name: 'Reservation details unavailable',
       }),
     )
   })

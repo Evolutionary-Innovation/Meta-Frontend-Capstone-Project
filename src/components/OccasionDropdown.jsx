@@ -30,6 +30,7 @@ function OccasionDropdown({
     setIsOpen(false)
   }
 
+  // Focus stays on the trigger while aria-activedescendant tracks keyboard selection.
   function handleKeyDown(event) {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -119,7 +120,10 @@ function OccasionDropdown({
             key={occasion}
             role="option"
             aria-selected={value === occasion}
-            onMouseDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => {
+              // Prevent blur from closing the list before the option click runs.
+              event.preventDefault()
+            }}
             onMouseEnter={() => {
               setActiveIndex(index)
               setKeyboardNavigation(false)
