@@ -1,5 +1,5 @@
-import aboutImageOne from '../assets/little-lemon/about-owners-a.webp'
-import aboutImageTwo from '../assets/little-lemon/about-owners-b.webp'
+import aboutImageOne from '../assets/little-lemon/mario-and-adrian-a-flipped.jpg'
+import aboutImageTwo from '../assets/little-lemon/restaurant.jpg'
 
 function Chicago() {
   return (
@@ -26,18 +26,18 @@ function Chicago() {
           <figure className="about-image about-image-one">
             <img
               src={aboutImageOne}
-              width="1000"
-              height="1235"
-              alt="Little Lemon chefs Mario and Adrian preparing a meal"
+              width="8660"
+              height="5773"
+              alt="Two chefs preparing a meal in a restaurant kitchen"
               loading="lazy"
             />
           </figure>
           <figure className="about-image about-image-two">
             <img
               src={aboutImageTwo}
-              width="1000"
-              height="1235"
-              alt="Mario and Adrian working together in the restaurant kitchen"
+              width="1387"
+              height="925"
+              alt="Open-air restaurant dining area with wooden tables and a large tree"
               loading="lazy"
             />
           </figure>
