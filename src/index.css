@@ -227,7 +227,7 @@ a:focus-visible {
 }
 
 .hero-section {
-  margin-bottom: 2rem;
+  margin-bottom: 11.625rem;
   background: var(--primary-1);
   color: var(--highlight-1);
 }
@@ -237,7 +237,9 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 4.5rem;
+  height: 17.75rem;
   padding-block: 0.75rem;
+  overflow: visible;
 }
 
 .hero-copy {
@@ -310,11 +312,15 @@ a:focus-visible {
 }
 
 .hero-image {
-  flex: 0 0 16.25rem;
+  position: relative;
+  z-index: 1;
+  top: 3.1875rem;
+  flex: 0 0 24.375rem;
   width: 100%;
-  max-width: 16.25rem;
+  max-width: 24.375rem;
   aspect-ratio: 1;
   margin-top: 0;
+  align-self: flex-start;
   overflow: hidden;
   border-radius: 0.75rem;
 }
@@ -636,6 +642,9 @@ a:focus-visible {
   }
 
   .hero-image {
+    position: static;
+    z-index: auto;
+    top: auto;
     flex: 1 1 auto;
     width: min(100%, 24.375rem);
     max-width: 24.375rem;
