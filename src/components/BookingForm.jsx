@@ -94,8 +94,13 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
       aria-label="Reservation details"
       onSubmit={handleSubmit}
     >
+      <p className="booking-required-note">
+        Fields marked with <span aria-hidden="true">*</span> are required.
+      </p>
       <div className="booking-field">
-        <label htmlFor="booking-date">Date</label>
+        <label className="booking-field-label--required" htmlFor="booking-date">
+          Date
+        </label>
         <input
           className="booking-input"
           id="booking-date"
@@ -119,7 +124,9 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
       </div>
 
       <div className="booking-field">
-        <label htmlFor="booking-time">Time</label>
+        <label className="booking-field-label--required" htmlFor="booking-time">
+          Time
+        </label>
         <select
           className="booking-input"
           id="booking-time"
@@ -152,7 +159,12 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
       </div>
 
       <div className="booking-field booking-field--wide">
-        <label htmlFor="booking-guests">Number of guests</label>
+        <label
+          className="booking-field-label--required"
+          htmlFor="booking-guests"
+        >
+          Number of guests
+        </label>
         <div className="booking-guests-control">
           <input
             className="booking-input"
@@ -184,7 +196,7 @@ function BookingForm({ availableTimes, dispatch, submitForm }) {
 
       <div className="booking-field booking-field--wide">
         <label id="booking-occasion-label" htmlFor="booking-occasion">
-          Occasion
+          Occasion (optional)
         </label>
         <OccasionDropdown
           id="booking-occasion"

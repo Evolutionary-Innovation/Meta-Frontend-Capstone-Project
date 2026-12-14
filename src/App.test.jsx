@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, test } from '@jest/globals'
+import { MemoryRouter } from 'react-router-dom'
 import App from './App.jsx'
+import Nav from './Nav.jsx'
 
 describe('application semantics and navigation', () => {
   test('exposes named landmarks, sections, and accessible navigation links', () => {
@@ -26,6 +28,9 @@ describe('application semantics and navigation', () => {
     expect(
       within(footerNavigation).getByRole('link', { name: 'Home' }),
     ).toBeDefined()
+    expect(
+      within(footerNavigation).getByRole('heading', { name: 'Quick Links' }),
+    ).toBeDefined()
     const skipLink = screen.getByRole('link', {
       name: 'Skip to main content',
     })
@@ -40,6 +45,22 @@ describe('application semantics and navigation', () => {
     expect(screen.getAllByRole('article')).toHaveLength(7)
   })
 
+  test('marks the active main navigation link visually and semantically', () => {
+    render(
+      <MemoryRouter initialEntries={['/reservations']}>
+        <Nav />
+      </MemoryRouter>,
+    )
+
+    const activeLink = screen.getByRole('link', { name: 'Reservations' })
+    const inactiveLink = screen.getByRole('link', { name: 'Home' })
+
+    expect(activeLink.getAttribute('aria-current')).toBe('page')
+    expect(activeLink.classList.contains('nav-link--active')).toBe(true)
+    expect(inactiveLink.getAttribute('aria-current')).toBeNull()
+    expect(inactiveLink.classList.contains('nav-link--active')).toBe(false)
+  })
+
   test('gives every content image meaningful alternative text', () => {
     render(<App />)
 
@@ -47,5 +68,15 @@ describe('application semantics and navigation', () => {
 
     expect(images.length).toBeGreaterThan(0)
     expect(images.every((image) => image.alt.trim().length > 0)).toBe(true)
+  })
+
+  test('shows the supplied restaurant description in the About section', () => {
+    render(<App />)
+
+    expect(
+      screen.getByText(
+        'Little Lemon is a charming neighbourhood bistro that serves simple food and classic cocktails in a lively, but casual environment. The restaurant features a locally sourced menu with daily specials.',
+      ),
+    ).toBeDefined()
   })
 })

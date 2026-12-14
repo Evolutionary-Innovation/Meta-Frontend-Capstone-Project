@@ -188,18 +188,22 @@ describe('booking submission and confirmation', () => {
     expect(globalThis.submitAPI).not.toHaveBeenCalled()
   })
 
-  test('submits booking data and navigates to the confirmation route on success', () => {
+  test('submits booking data and displays its confirmation summary on success', () => {
     globalThis.submitAPI = jest.fn(() => true)
     renderReservations()
 
     fillValidReservation()
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Occasion (optional)' }),
+    )
+    fireEvent.click(screen.getByRole('option', { name: 'Birthday' }))
     fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
 
     expect(globalThis.submitAPI).toHaveBeenCalledWith({
       date: '2027-01-15',
       time: '19:00',
       guests: 4,
-      occasion: '',
+      occasion: 'Birthday',
     })
     expect(
       screen.getByRole('heading', {
@@ -207,6 +211,45 @@ describe('booking submission and confirmation', () => {
       }),
     ).toBeDefined()
     expect(screen.getByRole('main')).toBeDefined()
+    expect(
+      screen.getByRole('region', { name: 'Reservation details' }),
+    ).toBeDefined()
+    expect(screen.getByText('Reservation date').nextElementSibling.textContent).toBe(
+      '2027-01-15',
+    )
+    expect(screen.getByText('Reservation time').nextElementSibling.textContent).toBe(
+      '19:00',
+    )
+    expect(screen.getByText('Number of guests').nextElementSibling.textContent).toBe(
+      '4',
+    )
+    expect(screen.getByText('Occasion').nextElementSibling.textContent).toBe(
+      'Birthday',
+    )
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', {
+        name: 'Your reservation has been confirmed!',
+      }),
+    )
+  })
+
+  test('omits the occasion from the confirmation summary when left empty', () => {
+    globalThis.submitAPI = jest.fn(() => true)
+    renderReservations()
+
+    fillValidReservation()
+    fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
+
+    expect(screen.getByText('Reservation date').nextElementSibling.textContent).toBe(
+      '2027-01-15',
+    )
+    expect(screen.getByText('Reservation time').nextElementSibling.textContent).toBe(
+      '19:00',
+    )
+    expect(screen.getByText('Number of guests').nextElementSibling.textContent).toBe(
+      '4',
+    )
+    expect(screen.queryByText('Occasion', { selector: 'dt' })).toBeNull()
   })
 
   test.each([
@@ -238,9 +281,12 @@ describe('booking submission and confirmation', () => {
         name: 'Your reservation has been confirmed!',
       }),
     ).toBeNull()
+    expect(
+      screen.queryByRole('region', { name: 'Reservation details' }),
+    ).toBeNull()
   })
 
-  test('renders confirmation content through its route', () => {
+  test('shows a fallback when confirmation is opened without reservation data', () => {
     globalThis.submitAPI = jest.fn(() => true)
     render(
       <MemoryRouter initialEntries={['/booking-confirmed']}>
@@ -254,10 +300,16 @@ describe('booking submission and confirmation', () => {
       }),
     ).toBeDefined()
     expect(
-      screen.getByText(
-        'Thank you for choosing Little Lemon. We look forward to welcoming you.',
+      screen.getByText((_, element) =>
+        element?.textContent.startsWith('No reservation details are available.'),
       ),
     ).toBeDefined()
+    expect(
+      screen.getByRole('link', { name: 'Start a reservation' }).getAttribute('href'),
+    ).toBe('/reservations')
+    expect(
+      screen.queryByRole('region', { name: 'Reservation details' }),
+    ).toBeNull()
     expect(document.activeElement).toBe(
       screen.getByRole('heading', {
         name: 'Your reservation has been confirmed!',

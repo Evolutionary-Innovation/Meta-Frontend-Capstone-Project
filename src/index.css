@@ -213,6 +213,13 @@ a:focus-visible {
   text-decoration: none;
 }
 
+.site-header nav a.nav-link--active {
+  color: var(--primary-1);
+  text-decoration: underline;
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.2em;
+}
+
 .site-header nav a:hover,
 .site-footer a:hover {
   text-decoration: underline;

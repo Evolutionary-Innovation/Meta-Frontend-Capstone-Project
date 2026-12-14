@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { navigationItems } from './navigation.js'
 
 function Nav() {
@@ -7,7 +7,15 @@ function Nav() {
       <ul>
         {navigationItems.map(({ label, to }) => (
           <li key={to}>
-            <Link to={to}>{label}</Link>
+            <NavLink
+              className={({ isActive }) =>
+                isActive ? 'nav-link--active' : undefined
+              }
+              end
+              to={to}
+            >
+              {label}
+            </NavLink>
           </li>
         ))}
       </ul>

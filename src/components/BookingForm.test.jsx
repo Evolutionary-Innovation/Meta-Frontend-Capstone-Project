@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import {
   fireEvent,
   render,
@@ -18,6 +19,47 @@ const defaultAvailableTimes = [
   '21:00',
   '22:00',
 ]
+
+const themeStyles = readFileSync('src/index.css', 'utf8')
+const bookingStyles = readFileSync('src/pages/BookingPage.css', 'utf8')
+
+function getThemeColor(name) {
+  return themeStyles.match(new RegExp(`${name}:\\s*(#[\\da-fA-F]{6})`))?.[1]
+}
+
+function getSelectedOccasionColor(property) {
+  const selectedRule = bookingStyles.match(
+    /\.occasion-trigger--selected\s*\{([^}]*)\}/,
+  )
+  const colorToken = selectedRule?.[1].match(
+    new RegExp(`${property}:\\s*var\\((--[\\w-]+)\\)`),
+  )?.[1]
+
+  return colorToken ? getThemeColor(colorToken) : undefined
+}
+
+function getRelativeLuminance(color) {
+  const channels = color
+    .slice(1)
+    .match(/../g)
+    .map((channel) => Number.parseInt(channel, 16) / 255)
+    .map((channel) =>
+      channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4,
+    )
+
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+}
+
+function getContrastRatio(firstColor, secondColor) {
+  const luminances = [
+    getRelativeLuminance(firstColor),
+    getRelativeLuminance(secondColor),
+  ].sort((first, second) => second - first)
+
+  return (luminances[0] + 0.05) / (luminances[1] + 0.05)
+}
 
 function renderBookingPage({
   availableTimes = defaultAvailableTimes,
@@ -60,22 +102,36 @@ describe('BookingPage', () => {
     const date = screen.getByLabelText('Date')
     const time = screen.getByLabelText('Time')
     const guests = screen.getByLabelText('Number of guests')
-    const occasion = screen.getByRole('combobox', { name: 'Occasion' })
+    const occasion = screen.getByRole('combobox', {
+      name: 'Occasion (optional)',
+    })
 
     expect(date.type).toBe('date')
     expect(date.required).toBe(true)
+    expect(date.labels[0].classList.contains('booking-field-label--required')).toBe(
+      true,
+    )
     expect(date.validity.valueMissing).toBe(true)
     expect(date.getAttribute('aria-invalid')).toBeNull()
     expect(time.tagName).toBe('SELECT')
     expect(time.required).toBe(true)
+    expect(time.labels[0].classList.contains('booking-field-label--required')).toBe(
+      true,
+    )
     expect(time.validity.valueMissing).toBe(true)
     expect(guests.type).toBe('number')
     expect(guests.required).toBe(true)
+    expect(guests.labels[0].classList.contains('booking-field-label--required')).toBe(
+      true,
+    )
     expect(guests.min).toBe('1')
     expect(guests.max).toBe('10')
     expect(guests.step).toBe('1')
     expect(occasion.textContent).toContain('Select occasion')
     expect(occasion.getAttribute('aria-required')).toBeNull()
+    expect(
+      document.querySelector('.booking-required-note').textContent,
+    ).toBe('Fields marked with * are required.')
     const submitButton = screen.getByRole('button', { name: 'Book Table' })
     expect(submitButton.type).toBe('submit')
     expect(submitButton.disabled).toBe(true)
@@ -216,7 +272,9 @@ describe('BookingPage', () => {
   test('allows selecting all Figma occasions and reflects the controlled value', () => {
     renderBookingPage()
 
-    const trigger = screen.getByRole('combobox', { name: 'Occasion' })
+    const trigger = screen.getByRole('combobox', {
+      name: 'Occasion (optional)',
+    })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox')
     expect(trigger.getAttribute('aria-controls')).toBe(
@@ -224,7 +282,9 @@ describe('BookingPage', () => {
     )
     fireEvent.click(trigger)
 
-    const listbox = screen.getByRole('listbox', { name: 'Occasion' })
+    const listbox = screen.getByRole('listbox', {
+      name: 'Occasion (optional)',
+    })
     expect(
       within(listbox)
         .getAllByRole('option')
@@ -250,7 +310,9 @@ describe('BookingPage', () => {
   test('supports keyboard selection and returns focus to the combobox on Escape', () => {
     renderBookingPage()
 
-    const trigger = screen.getByRole('combobox', { name: 'Occasion' })
+    const trigger = screen.getByRole('combobox', {
+      name: 'Occasion (optional)',
+    })
     trigger.focus()
     fireEvent.keyDown(trigger, { key: 'ArrowDown' })
 
@@ -316,7 +378,7 @@ describe('BookingPage', () => {
     })
     expect(screen.queryByRole('alert')).toBeNull()
     expect(
-      screen.getByRole('combobox', { name: 'Occasion' }).textContent,
+      screen.getByRole('combobox', { name: 'Occasion (optional)' }).textContent,
     ).toContain('Select occasion')
   })
 
@@ -331,7 +393,9 @@ describe('BookingPage', () => {
     fireEvent.change(screen.getByLabelText('Time'), {
       target: { value: '19:00' },
     })
-    fireEvent.click(screen.getByRole('combobox', { name: 'Occasion' }))
+    fireEvent.click(
+      screen.getByRole('combobox', { name: 'Occasion (optional)' }),
+    )
     fireEvent.click(screen.getByRole('option', { name: 'Birthday' }))
     fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
 
@@ -446,11 +510,20 @@ describe('BookingPage', () => {
       target: { value: '1' },
     })
 
-    expect(screen.getByRole('combobox', { name: 'Occasion' }).textContent).toContain(
-      'Select occasion',
-    )
+    expect(
+      screen.getByRole('combobox', { name: 'Occasion (optional)' }).textContent,
+    ).toContain('Select occasion')
     expect(screen.getByRole('button', { name: 'Book Table' }).disabled).toBe(
       false,
     )
+  })
+
+  test('uses WCAG AA contrast for the selected occasion state', () => {
+    const foreground = getSelectedOccasionColor('color')
+    const background = getSelectedOccasionColor('background')
+
+    expect(foreground).toBe('#ffffff')
+    expect(background).toBe('#495e57')
+    expect(getContrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5)
   })
 })

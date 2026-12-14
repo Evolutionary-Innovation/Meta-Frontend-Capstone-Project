@@ -17,13 +17,9 @@ function Chicago() {
             <h3 className="sub-title">Chicago</h3>
           </div>
           <p className="paragraph-text">
-            Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet
-            sint. Velit officia consequat duis enim velit mollit. Exercitation
-            veniam consequat sunt nostrud amet.
-          </p>
-          <p className="paragraph-text">
-            Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet
-            sint. Velit officia consequat duis enim velit mollit.
+            Little Lemon is a charming neighbourhood bistro that serves simple
+            food and classic cocktails in a lively, but casual environment. The
+            restaurant features a locally sourced menu with daily specials.
           </p>
         </div>
         <div className="about-images">

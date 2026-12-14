@@ -40,7 +40,7 @@ function Main() {
       return false
     }
 
-    navigate('/booking-confirmed')
+    navigate('/booking-confirmed', { state: { booking: formData } })
     return true
   }
 

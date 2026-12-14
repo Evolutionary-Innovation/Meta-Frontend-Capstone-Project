@@ -11,7 +11,7 @@ function Footer() {
         </Link>
 
         <nav aria-label="Footer navigation">
-          <h2>Doormat Navigation</h2>
+          <h2>Quick Links</h2>
           <ul>
             {navigationItems.map(({ label, to }) => (
               <li key={to}>
