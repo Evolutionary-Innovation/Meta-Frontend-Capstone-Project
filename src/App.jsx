@@ -7,6 +7,9 @@ import Nav from './Nav.jsx'
 function App() {
   return (
     <BrowserRouter>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <div className="site-header container">
         <Header />
         <Nav />

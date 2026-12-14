@@ -3,7 +3,7 @@ import './BookingPage.css'
 
 function BookingPage({ availableTimes, dispatch, submitForm }) {
   return (
-    <main className="booking-page">
+    <main className="booking-page" id="main-content" tabIndex="-1">
       <div className="booking-container">
         <div className="booking-content">
           <h1 className="booking-title">Reserve a table</h1>

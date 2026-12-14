@@ -1,6 +1,6 @@
 function PlaceholderPage({ title }) {
   return (
-    <main>
+    <main id="main-content" tabIndex="-1">
       <section className="about-section" aria-labelledby="page-title">
         <div className="container">
           <h1 className="display-title" id="page-title">

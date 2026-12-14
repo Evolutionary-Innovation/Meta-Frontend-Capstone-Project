@@ -258,5 +258,10 @@ describe('booking submission and confirmation', () => {
         'Thank you for choosing Little Lemon. We look forward to welcoming you.',
       ),
     ).toBeDefined()
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', {
+        name: 'Your reservation has been confirmed!',
+      }),
+    )
   })
 })

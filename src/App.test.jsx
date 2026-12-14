@@ -9,6 +9,9 @@ describe('application semantics and navigation', () => {
     expect(screen.getByRole('banner')).toBeDefined()
     expect(screen.getByRole('main')).toBeDefined()
     expect(screen.getByRole('contentinfo')).toBeDefined()
+    expect(screen.getByRole('main').id).toBe('main-content')
+    expect(screen.getByText('Social profiles coming soon.')).toBeDefined()
+    expect(screen.queryByRole('link', { name: 'Social media link' })).toBeNull()
 
     const mainNavigation = screen.getByRole('navigation', {
       name: 'Main navigation',
@@ -23,6 +26,11 @@ describe('application semantics and navigation', () => {
     expect(
       within(footerNavigation).getByRole('link', { name: 'Home' }),
     ).toBeDefined()
+    const skipLink = screen.getByRole('link', {
+      name: 'Skip to main content',
+    })
+    expect(skipLink.getAttribute('href')).toBe('#main-content')
+    expect(screen.getByRole('main').getAttribute('tabindex')).toBe('-1')
     expect(screen.getByRole('region', { name: 'This week’s specials!' })).toBeDefined()
     expect(screen.getByRole('region', { name: 'Testimonials' })).toBeDefined()
     expect(screen.getByRole('region', { name: 'Contact' })).toBeDefined()

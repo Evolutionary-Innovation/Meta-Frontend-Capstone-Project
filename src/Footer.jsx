@@ -32,11 +32,7 @@ function Footer() {
 
         <section aria-labelledby="social-title">
           <h2 id="social-title">Social Media Links</h2>
-          <ul>
-            <li>
-              <a href="#">Social media link</a>
-            </li>
-          </ul>
+          <p>Social profiles coming soon.</p>
         </section>
       </div>
     </footer>

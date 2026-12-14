@@ -271,6 +271,14 @@ describe('BookingPage', () => {
 
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(trigger)
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(trigger, { key: ' ' })
+
+    expect(trigger.textContent).toContain('Anniversary')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger)
   })
 
   test('submits valid reservation details without selecting an occasion', () => {

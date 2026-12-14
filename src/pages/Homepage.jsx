@@ -5,7 +5,7 @@ import Chicago from '../components/Chicago.jsx'
 
 function Homepage() {
   return (
-    <main>
+    <main id="main-content" tabIndex="-1">
       <CallToAction />
       <Specials />
       <CustomersSay />
