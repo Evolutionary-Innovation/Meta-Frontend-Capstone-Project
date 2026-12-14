@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import OccasionDropdown from './OccasionDropdown.jsx'
 
 function BookingForm({ availableTimes, dispatch }) {
@@ -6,8 +6,6 @@ function BookingForm({ availableTimes, dispatch }) {
   const [selectedTime, setSelectedTime] = useState('')
   const [guests, setGuests] = useState('2')
   const [occasion, setOccasion] = useState('')
-  const [occasionError, setOccasionError] = useState(false)
-  const occasionTriggerRef = useRef(null)
   const selectedTimeValue = availableTimes.includes(selectedTime)
     ? selectedTime
     : ''
@@ -20,16 +18,6 @@ function BookingForm({ availableTimes, dispatch }) {
 
   function handleSubmit(event) {
     event.preventDefault()
-
-    if (!occasion) {
-      setOccasionError(true)
-      occasionTriggerRef.current?.focus()
-    }
-  }
-
-  function handleOccasionChange(value) {
-    setOccasion(value)
-    setOccasionError(false)
   }
 
   return (
@@ -100,16 +88,14 @@ function BookingForm({ availableTimes, dispatch }) {
           id="booking-occasion"
           labelId="booking-occasion-label"
           value={occasion}
-          onChange={handleOccasionChange}
-          error={occasionError}
-          triggerRef={occasionTriggerRef}
+          onChange={setOccasion}
         />
       </div>
 
       <div className="booking-form-actions">
         <p>Review your booking details before continuing.</p>
         <button className="booking-submit" type="submit">
-          Continue
+          Book Table
         </button>
       </div>
     </form>

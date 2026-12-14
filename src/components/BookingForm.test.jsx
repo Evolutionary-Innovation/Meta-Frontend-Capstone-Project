@@ -47,8 +47,9 @@ describe('BookingPage', () => {
     expect(time.required).toBe(true)
     expect(guests.type).toBe('number')
     expect(guests.required).toBe(true)
-    expect(occasion.getAttribute('aria-required')).toBe('true')
-    const submitButton = screen.getByRole('button', { name: 'Continue' })
+    expect(occasion.textContent).toContain('Select occasion')
+    expect(occasion.getAttribute('aria-required')).toBeNull()
+    const submitButton = screen.getByRole('button', { name: 'Book Table' })
     expect(submitButton.type).toBe('submit')
   })
 
@@ -152,7 +153,7 @@ describe('BookingPage', () => {
     await waitFor(() => expect(time.value).toBe(''))
   })
 
-  test('allows selecting each Figma occasion and reflects the controlled value', () => {
+  test('allows selecting all Figma occasions and reflects the controlled value', () => {
     renderBookingPage()
 
     const trigger = screen.getByRole('combobox', { name: 'Occasion' })
@@ -170,22 +171,20 @@ describe('BookingPage', () => {
         .map((option) => option.textContent),
     ).toEqual(['Birthday', 'Engagement', 'Anniversary'])
 
-    fireEvent.click(within(listbox).getByRole('option', { name: 'Engagement' }))
+    for (const occasion of ['Birthday', 'Engagement', 'Anniversary']) {
+      fireEvent.click(within(listbox).getByRole('option', { name: occasion }))
 
-    expect(trigger.textContent).toContain('Engagement')
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(trigger.classList.contains('occasion-trigger--selected')).toBe(true)
+      expect(trigger.textContent).toContain(occasion)
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      expect(trigger.classList.contains('occasion-trigger--selected')).toBe(true)
 
-    fireEvent.click(trigger)
-
-    expect(trigger.getAttribute('aria-activedescendant')).toBe(
-      'booking-occasion-option-1',
-    )
-    expect(
-      within(listbox)
-        .getByRole('option', { name: 'Engagement' })
-        .getAttribute('aria-selected'),
-    ).toBe('true')
+      fireEvent.click(trigger)
+      expect(
+        within(listbox)
+          .getByRole('option', { name: occasion })
+          .getAttribute('aria-selected'),
+      ).toBe('true')
+    }
   })
 
   test('supports keyboard selection and returns focus to the combobox on Escape', () => {
@@ -214,7 +213,7 @@ describe('BookingPage', () => {
     expect(document.activeElement).toBe(trigger)
   })
 
-  test('requires an occasion before allowing the form to continue', () => {
+  test('allows submission without selecting an occasion', () => {
     renderBookingPage()
 
     fireEvent.change(screen.getByLabelText('Date'), {
@@ -223,23 +222,14 @@ describe('BookingPage', () => {
     fireEvent.change(screen.getByLabelText('Time'), {
       target: { value: '19:00' },
     })
-    fireEvent.submit(screen.getByRole('form', { name: 'Reservation details' }))
+    const form = screen.getByRole('form', { name: 'Reservation details' })
+    const submitEvent = new Event('submit', { bubbles: true, cancelable: true })
+    form.dispatchEvent(submitEvent)
 
-    expect(screen.getByRole('alert').textContent).toBe(
-      'Select an occasion to continue.',
-    )
+    expect(submitEvent.defaultPrevented).toBe(true)
+    expect(screen.queryByRole('alert')).toBeNull()
     expect(
-      screen
-        .getByRole('combobox', { name: 'Occasion' })
-        .getAttribute('aria-invalid'),
-    ).toBe('true')
-    expect(
-      screen
-        .getByRole('combobox', { name: 'Occasion' })
-        .getAttribute('aria-describedby'),
-    ).toBe('booking-occasion-error')
-    expect(document.activeElement).toBe(
-      screen.getByRole('combobox', { name: 'Occasion' }),
-    )
+      screen.getByRole('combobox', { name: 'Occasion' }).textContent,
+    ).toContain('Select occasion')
   })
 })

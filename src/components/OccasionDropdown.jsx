@@ -7,15 +7,12 @@ function OccasionDropdown({
   labelId,
   value,
   onChange,
-  error,
-  triggerRef,
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [keyboardNavigation, setKeyboardNavigation] = useState(false)
   const selectedIndex = occasions.indexOf(value)
   const activeOptionId = `${id}-option-${activeIndex}`
-  const errorId = `${id}-error`
 
   function openDropdown(
     index = selectedIndex >= 0 ? selectedIndex : 0,
@@ -79,7 +76,6 @@ function OccasionDropdown({
       className={`occasion-dropdown${isOpen ? ' occasion-dropdown--open' : ''}`}
     >
       <button
-        ref={triggerRef}
         className={`occasion-trigger${value ? ' occasion-trigger--selected' : ''}`}
         id={id}
         type="button"
@@ -89,9 +85,6 @@ function OccasionDropdown({
         aria-expanded={isOpen}
         aria-controls={`${id}-listbox`}
         aria-activedescendant={isOpen ? activeOptionId : undefined}
-        aria-required="true"
-        aria-invalid={error || undefined}
-        aria-describedby={error ? errorId : undefined}
         onClick={() => {
           if (isOpen) {
             setIsOpen(false)
@@ -141,11 +134,6 @@ function OccasionDropdown({
           </li>
         ))}
       </ul>
-      {error && (
-        <p className="booking-error" id={errorId} role="alert">
-          Select an occasion to continue.
-        </p>
-      )}
     </div>
   )
 }
