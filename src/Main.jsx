@@ -1,10 +1,13 @@
+/* global submitAPI */
+
 import { useReducer } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useNavigate } from 'react-router-dom'
 import {
   initializeTimes,
   updateTimes,
 } from './reducers/bookingAvailability.js'
 import BookingPage from './pages/BookingPage.jsx'
+import ConfirmedBooking from './pages/ConfirmedBooking.jsx'
 import Homepage from './pages/Homepage.jsx'
 import {
   About,
@@ -14,11 +17,32 @@ import {
 } from './pages/PlaceholderPages.jsx'
 
 function Main() {
+  const navigate = useNavigate()
   const [availableTimes, dispatch] = useReducer(
     updateTimes,
     undefined,
     initializeTimes,
   )
+
+  function submitForm(formData) {
+    if (typeof submitAPI !== 'function') {
+      return false
+    }
+
+    let succeeded
+    try {
+      succeeded = submitAPI(formData)
+    } catch {
+      return false
+    }
+
+    if (succeeded !== true) {
+      return false
+    }
+
+    navigate('/booking-confirmed')
+    return true
+  }
 
   return (
     <Routes>
@@ -28,8 +52,16 @@ function Main() {
       <Route
         path="/reservations"
         element={
-          <BookingPage availableTimes={availableTimes} dispatch={dispatch} />
+          <BookingPage
+            availableTimes={availableTimes}
+            dispatch={dispatch}
+            submitForm={submitForm}
+          />
         }
+      />
+      <Route
+        path="/booking-confirmed"
+        element={<ConfirmedBooking />}
       />
       <Route path="/order-online" element={<OrderOnline />} />
       <Route path="/login" element={<Login />} />

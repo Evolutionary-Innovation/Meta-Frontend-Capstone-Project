@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import OccasionDropdown from './OccasionDropdown.jsx'
 
-function BookingForm({ availableTimes, dispatch }) {
+function BookingForm({ availableTimes, dispatch, submitForm }) {
   const [selectedDate, setSelectedDate] = useState('')
   const [timeSelection, setTimeSelection] = useState(() => ({
     availableTimes,
@@ -9,6 +9,7 @@ function BookingForm({ availableTimes, dispatch }) {
   }))
   const [guests, setGuests] = useState('2')
   const [occasion, setOccasion] = useState('')
+  const [submissionError, setSubmissionError] = useState('')
 
   if (timeSelection.availableTimes !== availableTimes) {
     setTimeSelection({
@@ -27,6 +28,23 @@ function BookingForm({ availableTimes, dispatch }) {
 
   function handleSubmit(event) {
     event.preventDefault()
+    setSubmissionError('')
+
+    if (!event.currentTarget.checkValidity()) {
+      setSubmissionError('Please complete the required booking details.')
+      return
+    }
+
+    const formData = {
+      date: selectedDate,
+      time: timeSelection.value,
+      guests: Number(guests),
+      occasion,
+    }
+
+    if (submitForm(formData) !== true) {
+      setSubmissionError('We could not confirm your reservation. Please try again.')
+    }
   }
 
   return (
@@ -105,6 +123,11 @@ function BookingForm({ availableTimes, dispatch }) {
 
       <div className="booking-form-actions">
         <p>Review your booking details before continuing.</p>
+        {submissionError && (
+          <p className="booking-error" role="alert">
+            {submissionError}
+          </p>
+        )}
         <button className="booking-submit" type="submit">
           Book Table
         </button>

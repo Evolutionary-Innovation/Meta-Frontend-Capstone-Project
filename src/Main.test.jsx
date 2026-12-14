@@ -8,19 +8,46 @@ import {
 } from './reducers/bookingAvailability.js'
 
 let originalFetchAPI
+let originalSubmitAPI
 
 beforeEach(() => {
   originalFetchAPI = globalThis.fetchAPI
+  originalSubmitAPI = globalThis.submitAPI
 })
 
 afterEach(() => {
   jest.useRealTimers()
-  if (originalFetchAPI === undefined) {
-    delete globalThis.fetchAPI
-  } else {
-    globalThis.fetchAPI = originalFetchAPI
-  }
+  restoreGlobal('fetchAPI', originalFetchAPI)
+  restoreGlobal('submitAPI', originalSubmitAPI)
 })
+
+function restoreGlobal(name, originalValue) {
+  if (originalValue === undefined) {
+    delete globalThis[name]
+  } else {
+    globalThis[name] = originalValue
+  }
+}
+
+function renderReservations() {
+  return render(
+    <MemoryRouter initialEntries={['/reservations']}>
+      <Main />
+    </MemoryRouter>,
+  )
+}
+
+function fillValidReservation() {
+  const date = screen.getByLabelText('Date')
+  const time = screen.getByLabelText('Time')
+  const guests = screen.getByLabelText('Number of guests')
+
+  fireEvent.change(date, { target: { value: '2027-01-15' } })
+  fireEvent.change(time, { target: { value: '19:00' } })
+  fireEvent.change(guests, { target: { value: '4' } })
+
+  return { date, time, guests }
+}
 
 describe('booking availability reducer', () => {
   test('initializeTimes uses today and returns the API availability', () => {
@@ -110,5 +137,83 @@ describe('Main reservations route', () => {
         .getAllByRole('option')
         .map((option) => option.value),
     ).toEqual(['', '20:00', '21:30'])
+  })
+})
+
+describe('booking submission and confirmation', () => {
+  beforeEach(() => {
+    globalThis.fetchAPI = jest.fn(() => ['19:00'])
+  })
+
+  test('submits booking data and navigates to the confirmation route on success', () => {
+    globalThis.submitAPI = jest.fn(() => true)
+    renderReservations()
+
+    fillValidReservation()
+    fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
+
+    expect(globalThis.submitAPI).toHaveBeenCalledWith({
+      date: '2027-01-15',
+      time: '19:00',
+      guests: 4,
+      occasion: '',
+    })
+    expect(
+      screen.getByRole('heading', {
+        name: 'Your reservation has been confirmed!',
+      }),
+    ).toBeDefined()
+    expect(screen.getByRole('main')).toBeDefined()
+  })
+
+  test.each([
+    ['a false API response', () => false],
+    [
+      'an API exception',
+      () => {
+        throw new Error('Temporary API failure')
+      },
+    ],
+  ])('stays on the form and preserves values after %s', (_case, response) => {
+    globalThis.submitAPI = jest.fn(response)
+    renderReservations()
+
+    const { date, time, guests } = fillValidReservation()
+    fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
+
+    expect(
+      screen.getByRole('heading', { name: 'Reserve a table' }),
+    ).toBeDefined()
+    expect(screen.getByRole('alert').textContent).toBe(
+      'We could not confirm your reservation. Please try again.',
+    )
+    expect(date.value).toBe('2027-01-15')
+    expect(time.value).toBe('19:00')
+    expect(guests.value).toBe('4')
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Your reservation has been confirmed!',
+      }),
+    ).toBeNull()
+  })
+
+  test('renders confirmation content through its route', () => {
+    globalThis.submitAPI = jest.fn(() => true)
+    render(
+      <MemoryRouter initialEntries={['/booking-confirmed']}>
+        <Main />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Your reservation has been confirmed!',
+      }),
+    ).toBeDefined()
+    expect(
+      screen.getByText(
+        'Thank you for choosing Little Lemon. We look forward to welcoming you.',
+      ),
+    ).toBeDefined()
   })
 })

@@ -21,14 +21,19 @@ const defaultAvailableTimes = [
 function renderBookingPage({
   availableTimes = defaultAvailableTimes,
   dispatch = jest.fn(),
+  submitForm = jest.fn(() => true),
 } = {}) {
   const view = render(
     <MemoryRouter>
-      <BookingPage availableTimes={availableTimes} dispatch={dispatch} />
+      <BookingPage
+        availableTimes={availableTimes}
+        dispatch={dispatch}
+        submitForm={submitForm}
+      />
     </MemoryRouter>,
   )
 
-  return { ...view, dispatch }
+  return { ...view, dispatch, submitForm }
 }
 
 describe('BookingPage', () => {
@@ -222,7 +227,8 @@ describe('BookingPage', () => {
   })
 
   test('submits valid reservation details without selecting an occasion', () => {
-    renderBookingPage()
+    const submitForm = jest.fn(() => true)
+    renderBookingPage({ submitForm })
 
     fireEvent.change(screen.getByLabelText('Date'), {
       target: { value: '2027-01-15' },
@@ -243,14 +249,49 @@ describe('BookingPage', () => {
     expect(observeSubmit).toHaveBeenCalledTimes(1)
     const [submitEvent] = observeSubmit.mock.calls[0]
     expect(submitEvent.defaultPrevented).toBe(true)
-    expect([...new FormData(form).entries()]).toEqual([
-      ['date', '2027-01-15'],
-      ['time', '19:00'],
-      ['guests', '4'],
-    ])
+    expect(submitForm).toHaveBeenCalledWith({
+      date: '2027-01-15',
+      time: '19:00',
+      guests: 4,
+      occasion: '',
+    })
     expect(screen.queryByRole('alert')).toBeNull()
     expect(
       screen.getByRole('combobox', { name: 'Occasion' }).textContent,
     ).toContain('Select occasion')
+  })
+
+  test('includes a selected occasion in the submitted booking data', () => {
+    const submitForm = jest.fn(() => true)
+    renderBookingPage({ submitForm })
+
+    fireEvent.change(screen.getByLabelText('Date'), {
+      target: { value: '2027-01-15' },
+    })
+    fireEvent.change(screen.getByLabelText('Time'), {
+      target: { value: '19:00' },
+    })
+    fireEvent.click(screen.getByRole('combobox', { name: 'Occasion' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Birthday' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
+
+    expect(submitForm).toHaveBeenCalledWith({
+      date: '2027-01-15',
+      time: '19:00',
+      guests: 2,
+      occasion: 'Birthday',
+    })
+  })
+
+  test('does not call submitForm for invalid required fields', () => {
+    const submitForm = jest.fn()
+    renderBookingPage({ submitForm })
+
+    fireEvent.submit(screen.getByRole('form', { name: 'Reservation details' }))
+
+    expect(submitForm).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Please complete the required booking details.',
+    )
   })
 })
