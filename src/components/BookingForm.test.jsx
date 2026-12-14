@@ -213,7 +213,7 @@ describe('BookingPage', () => {
     expect(document.activeElement).toBe(trigger)
   })
 
-  test('allows submission without selecting an occasion', () => {
+  test('submits valid reservation details without selecting an occasion', () => {
     renderBookingPage()
 
     fireEvent.change(screen.getByLabelText('Date'), {
@@ -222,11 +222,24 @@ describe('BookingPage', () => {
     fireEvent.change(screen.getByLabelText('Time'), {
       target: { value: '19:00' },
     })
-    const form = screen.getByRole('form', { name: 'Reservation details' })
-    const submitEvent = new Event('submit', { bubbles: true, cancelable: true })
-    form.dispatchEvent(submitEvent)
+    fireEvent.change(screen.getByLabelText('Number of guests'), {
+      target: { value: '4' },
+    })
 
+    const form = screen.getByRole('form', { name: 'Reservation details' })
+    const observeSubmit = jest.fn()
+    form.addEventListener('submit', observeSubmit)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Book Table' }))
+
+    expect(observeSubmit).toHaveBeenCalledTimes(1)
+    const [submitEvent] = observeSubmit.mock.calls[0]
     expect(submitEvent.defaultPrevented).toBe(true)
+    expect([...new FormData(form).entries()]).toEqual([
+      ['date', '2027-01-15'],
+      ['time', '19:00'],
+      ['guests', '4'],
+    ])
     expect(screen.queryByRole('alert')).toBeNull()
     expect(
       screen.getByRole('combobox', { name: 'Occasion' }).textContent,
