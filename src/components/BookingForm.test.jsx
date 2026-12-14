@@ -6,6 +6,7 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, jest, test } from '@jest/globals'
+import { isValidDateValue } from '../bookingDateValidation.js'
 import { MemoryRouter } from 'react-router-dom'
 import BookingPage from '../pages/BookingPage.jsx'
 
@@ -43,6 +44,12 @@ function setFixedDate(date = new Date(2027, 0, 14, 12)) {
 
 afterEach(() => {
   jest.useRealTimers()
+})
+
+test('validates valid and impossible calendar date values', () => {
+  expect(isValidDateValue('2027-02-28')).toBe(true)
+  expect(isValidDateValue('2027-02-30')).toBe(false)
+  expect(isValidDateValue('not-a-date')).toBe(false)
 })
 
 describe('BookingPage', () => {
