@@ -1,14 +1,34 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, test } from '@jest/globals'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { describe, expect, jest, test } from '@jest/globals'
 import { MemoryRouter } from 'react-router-dom'
 import BookingPage from '../pages/BookingPage.jsx'
 
-function renderBookingPage() {
-  return render(
+const defaultAvailableTimes = [
+  '17:00',
+  '18:00',
+  '19:00',
+  '20:00',
+  '21:00',
+  '22:00',
+]
+
+function renderBookingPage({
+  availableTimes = defaultAvailableTimes,
+  dispatch = jest.fn(),
+} = {}) {
+  const view = render(
     <MemoryRouter>
-      <BookingPage />
+      <BookingPage availableTimes={availableTimes} dispatch={dispatch} />
     </MemoryRouter>,
   )
+
+  return { ...view, dispatch }
 }
 
 describe('BookingPage', () => {
@@ -57,6 +77,71 @@ describe('BookingPage', () => {
       '21:00',
       '22:00',
     ])
+  })
+
+  test('renders the available times supplied through props', () => {
+    renderBookingPage({ availableTimes: ['16:00', '23:00'] })
+
+    const options = within(screen.getByLabelText('Time')).getAllByRole('option')
+
+    expect(options.map((option) => option.value)).toEqual([
+      '',
+      '16:00',
+      '23:00',
+    ])
+  })
+
+  test('updates the controlled date and dispatches its selected value', () => {
+    const dispatch = jest.fn()
+    renderBookingPage({ dispatch })
+
+    const date = screen.getByLabelText('Date')
+    fireEvent.change(date, { target: { value: '2027-01-15' } })
+
+    expect(date.value).toBe('2027-01-15')
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'DATE_CHANGED',
+      date: '2027-01-15',
+    })
+  })
+
+  test('preserves the selected time when it remains available', async () => {
+    const dispatch = jest.fn()
+    const { rerender } = renderBookingPage({
+      availableTimes: ['17:00', '19:00'],
+      dispatch,
+    })
+    const time = screen.getByLabelText('Time')
+    fireEvent.change(time, { target: { value: '19:00' } })
+
+    rerender(
+      <MemoryRouter>
+        <BookingPage
+          availableTimes={['18:00', '19:00']}
+          dispatch={dispatch}
+        />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => expect(time.value).toBe('19:00'))
+  })
+
+  test('clears the selected time when it is no longer available', async () => {
+    const dispatch = jest.fn()
+    const { rerender } = renderBookingPage({
+      availableTimes: ['17:00', '19:00'],
+      dispatch,
+    })
+    const time = screen.getByLabelText('Time')
+    fireEvent.change(time, { target: { value: '19:00' } })
+
+    rerender(
+      <MemoryRouter>
+        <BookingPage availableTimes={['17:00', '18:00']} dispatch={dispatch} />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => expect(time.value).toBe(''))
   })
 
   test('allows selecting each Figma occasion and reflects the controlled value', () => {

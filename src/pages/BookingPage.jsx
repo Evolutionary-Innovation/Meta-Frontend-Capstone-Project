@@ -1,7 +1,7 @@
 import BookingForm from '../components/BookingForm.jsx'
 import './BookingPage.css'
 
-function BookingPage() {
+function BookingPage({ availableTimes, dispatch }) {
   return (
     <main className="booking-page">
       <div className="booking-container">
@@ -10,7 +10,7 @@ function BookingPage() {
           <p className="booking-description">
             Choose a date, time and party size for your visit.
           </p>
-          <BookingForm />
+          <BookingForm availableTimes={availableTimes} dispatch={dispatch} />
         </div>
       </div>
     </main>

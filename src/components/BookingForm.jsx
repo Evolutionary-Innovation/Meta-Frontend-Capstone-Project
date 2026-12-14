@@ -1,23 +1,22 @@
 import { useRef, useState } from 'react'
 import OccasionDropdown from './OccasionDropdown.jsx'
 
-const initialAvailableTimes = [
-  '17:00',
-  '18:00',
-  '19:00',
-  '20:00',
-  '21:00',
-  '22:00',
-]
-
-function BookingForm() {
+function BookingForm({ availableTimes, dispatch }) {
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedTime, setSelectedTime] = useState('')
   const [guests, setGuests] = useState('2')
   const [occasion, setOccasion] = useState('')
-  const [availableTimes] = useState(initialAvailableTimes)
   const [occasionError, setOccasionError] = useState(false)
   const occasionTriggerRef = useRef(null)
+  const selectedTimeValue = availableTimes.includes(selectedTime)
+    ? selectedTime
+    : ''
+
+  function handleDateChange(event) {
+    const date = event.target.value
+    setSelectedDate(date)
+    dispatch({ type: 'DATE_CHANGED', date })
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -47,7 +46,7 @@ function BookingForm() {
           name="date"
           type="date"
           value={selectedDate}
-          onChange={(event) => setSelectedDate(event.target.value)}
+          onChange={handleDateChange}
           required
         />
       </div>
@@ -58,7 +57,7 @@ function BookingForm() {
           className="booking-input"
           id="booking-time"
           name="time"
-          value={selectedTime}
+          value={selectedTimeValue}
           onChange={(event) => setSelectedTime(event.target.value)}
           required
         >
