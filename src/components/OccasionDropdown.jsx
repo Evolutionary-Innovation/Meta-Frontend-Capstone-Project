@@ -100,14 +100,10 @@ function OccasionDropdown({
         }}
       >
         {!value && (
-          <span className="occasion-icon" aria-hidden="true">
-            ✦
-          </span>
+          <span className="occasion-icon" aria-hidden="true" />
         )}
         <span className="occasion-value">{value || 'Select occasion'}</span>
-        <span className="occasion-chevron" aria-hidden="true">
-          ⌄
-        </span>
+        <span className="occasion-chevron" aria-hidden="true" />
       </button>
       <ul
         className="occasion-options"

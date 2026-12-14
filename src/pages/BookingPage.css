@@ -15,9 +15,9 @@
 
 .booking-title {
   margin-bottom: 2rem;
-  font-family: var(--font-body);
+  font-family: var(--font-heading);
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -138,11 +138,31 @@
   color: var(--neutral-white);
 }
 
-.occasion-icon,
+.occasion-icon {
+  justify-self: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  clip-path: polygon(
+    50% 0,
+    61% 38%,
+    100% 50%,
+    61% 62%,
+    50% 100%,
+    39% 62%,
+    0 50%,
+    39% 38%
+  );
+}
+
 .occasion-chevron {
-  font-family: var(--font-body);
-  font-size: 1.5rem;
-  line-height: 1;
+  justify-self: center;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: -0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
 }
 
 .occasion-value {

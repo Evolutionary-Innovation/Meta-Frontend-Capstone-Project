@@ -9,9 +9,8 @@
   --neutral-white: #ffffff;
   --neutral-paper: #fffdf8;
   --neutral-border: #e0e0e0;
-  --font-heading: "Markazi Text", serif;
-  --font-body: "Karla", sans-serif;
-  --font-button: Inter, sans-serif;
+  --font-heading: "Markazi Text";
+  --font-body: "Karla";
 }
 
 * {
@@ -29,6 +28,14 @@ body {
   line-height: 1.5;
 }
 
+button,
+input,
+select,
+textarea,
+option {
+  font: inherit;
+}
+
 h1,
 h2,
 h3,
@@ -40,12 +47,22 @@ blockquote {
   margin: 0;
 }
 
-h1,
-.display-title {
+h1 {
   font-family: var(--font-heading);
   font-size: clamp(3rem, 5vw, 4rem);
   font-weight: 500;
   line-height: 1.40625;
+}
+
+.display-title {
+  font-family: var(--font-body);
+  font-size: clamp(3rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 1.40625;
+}
+
+h1.display-title {
+  font-family: var(--font-heading);
 }
 
 h2,
@@ -66,7 +83,7 @@ h3,
 }
 
 h4 {
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.2;
@@ -93,7 +110,7 @@ p {
 }
 
 .sub-title {
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-size: 2.5rem;
   font-weight: 400;
   line-height: 1.2;
@@ -270,6 +287,7 @@ a:focus-visible {
 }
 
 .hero-location {
+  font-family: var(--font-heading);
   color: var(--highlight-1);
   font-size: 2.5rem;
 }
@@ -294,7 +312,7 @@ a:focus-visible {
   border-radius: 1rem;
   background: var(--primary-2);
   color: var(--neutral-black);
-  font-family: "Roboto", sans-serif;
+  font-family: var(--font-body);
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.171875;
@@ -460,8 +478,28 @@ a:focus-visible {
 }
 
 .testimonial-stars {
+  display: inline-flex;
   color: var(--primary-1);
-  letter-spacing: 0.04em;
+}
+
+.testimonial-stars-text {
+  display: none;
+}
+
+.testimonial-stars-visual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.04em;
+}
+
+.testimonial-star {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.testimonial-star path {
+  fill: currentColor;
 }
 
 .reviewer-avatar {
